@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<meta name="theme-color" content="#7a2e1c">
+<meta name="description" content="Atlas Hero Run: Wassim races through Marrakech while his dad Rachid tries to catch him for a giant bear hug.">
+<title>Atlas Hero Run: Wassim vs Rachid</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="app">
+  <canvas id="game" aria-label="Game view: Wassim running through Marrakech" role="img"></canvas>
+
+  <!-- HUD -->
+  <div id="hud" class="hidden" aria-live="off">
+    <div class="hud-left">
+      <div class="pill score"><span class="lbl">Score</span><span id="score">0</span></div>
+      <div class="pill"><img class="pill-icon" src="assets/items/coin.png" alt=""><span id="coins">0</span></div>
+      <div class="pill small"><span id="dist">0</span> m</div>
+    </div>
+    <div class="hud-right">
+      <button class="icon-btn" id="btnPause" aria-label="Pause (P)"><span aria-hidden="true">❚❚</span></button>
+      <button class="icon-btn" id="btnMuteHud" aria-label="Mute sound (M)"><span aria-hidden="true" class="mute-ico">🔊</span></button>
+    </div>
+    <div id="powerups" aria-label="Active power-ups"></div>
+    <div id="babaMeter" aria-label="How close Rachid is">
+      <img src="assets/beast/face_neutral.png" alt="">
+      <div class="bar"><i id="babaFill"></i></div>
+    </div>
+  </div>
+
+  <!-- On-screen controls -->
+  <div id="controls" class="hidden" role="group" aria-label="Touch controls">
+    <button class="ctl" data-act="left" aria-label="Move left"><span aria-hidden="true">◀</span></button>
+    <button class="ctl" data-act="slide" aria-label="Slide"><span aria-hidden="true">▼</span></button>
+    <button class="ctl" data-act="jump" aria-label="Jump"><span aria-hidden="true">▲</span></button>
+    <button class="ctl" data-act="right" aria-label="Move right"><span aria-hidden="true">▶</span></button>
+  </div>
+
+  <!-- Zone postcard -->
+  <div id="postcard" aria-live="polite"><img id="postcardImg" alt=""><div><small>Now entering</small><b id="postcardName"></b></div></div>
+
+  <!-- Loading -->
+  <section id="loading" class="screen show">
+    <div class="loader-card">
+      <div class="spinner" aria-hidden="true"></div>
+      <p>Loading Marrakech… <span id="loadPct">0%</span></p>
+    </div>
+  </section>
+
+  <!-- Title -->
+  <section id="title" class="screen" aria-labelledby="titleH">
+    <div class="cover" id="coverBg"></div>
+    <div class="title-wrap">
+      <h1 id="titleH"><span>Atlas</span> Hero Run</h1>
+      <p class="tagline">Wassim is fast. Dad Rachid is faster… maybe.<br>Run through Marrakech and stay out of the bear hug!</p>
+      <div class="best">Best: <b id="bestTitle">0</b></div>
+      <div class="btn-col">
+        <button class="btn primary" id="btnPlay">▶ Run, Wassim!</button>
+        <button class="btn" id="btnHow">How to play</button>
+        <button class="btn ghost" id="btnMuteTitle" aria-label="Toggle sound"><span class="mute-ico">🔊</span> Sound</button>
+      </div>
+      <p class="keys-hint">Arrows / WASD · Space to jump · P to pause</p>
+    </div>
+  </section>
+
+  <!-- Tutorial -->
+  <section id="tutorial" class="screen" aria-labelledby="tutH">
+    <div class="card zellige">
+      <h2 id="tutH">How to play</h2>
+      <div class="tut-grid">
+        <figure><canvas class="tut" data-anim="run" width="160" height="110"></canvas>
+          <figcaption><b>Change lane</b><br>Swipe ← → · A / D · Arrow keys</figcaption></figure>
+        <figure><canvas class="tut" data-anim="jump" width="160" height="110"></canvas>
+          <figcaption><b>Jump over crates</b><br>Swipe ↑ · W · Space</figcaption></figure>
+        <figure><canvas class="tut" data-anim="slide" width="160" height="110"></canvas>
+          <figcaption><b>Slide under barriers</b><br>Swipe ↓ · S</figcaption></figure>
+        <figure><canvas class="tut" data-anim="beast" width="160" height="110"></canvas>
+          <figcaption><b>Dodge the trains</b><br>Bump twice in a row and Rachid catches you!</figcaption></figure>
+      </div>
+      <div class="legend">
+        <span><img src="assets/items/coin.png" alt="">Coin +10</span>
+        <span><img src="assets/items/magnet.png" alt="">Magnet</span>
+        <span><img src="assets/items/shield.png" alt="">Shield</span>
+        <span><img src="assets/items/boost.png" alt="">Dash</span>
+        <span><img src="assets/items/lightning.png" alt="">Score ×2</span>
+      </div>
+      <button class="btn primary" id="btnTutGo">Let's run!</button>
+    </div>
+  </section>
+
+  <!-- Pause -->
+  <section id="pause" class="screen" aria-labelledby="pauseH">
+    <div class="card zellige small-card">
+      <h2 id="pauseH">Paused</h2>
+      <p>Rachid is catching his breath too.</p>
+      <div class="btn-col">
+        <button class="btn primary" id="btnResume">Resume</button>
+        <button class="btn" id="btnRestartP">Restart</button>
+        <button class="btn ghost" id="btnMuteP"><span class="mute-ico">🔊</span> Sound</button>
+        <button class="btn ghost" id="btnMenuP">Main menu</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- Game over -->
+  <section id="gameover" class="screen" aria-labelledby="overH">
+    <div class="card zellige">
+      <div class="faces">
+        <img src="assets/hero/face_happy.png" alt="Wassim laughing">
+        <span class="hearts" aria-hidden="true">💛</span>
+        <img src="assets/beast/face_neutral.png" alt="Rachid">
+      </div>
+      <h2 id="overH">Gotcha!</h2>
+      <p id="overLine" class="over-line"></p>
+      <canvas id="vignette" width="320" height="110" aria-hidden="true"></canvas>
+      <div class="stats">
+        <div><small>Score</small><b id="oScore">0</b></div>
+        <div><small>Distance</small><b id="oDist">0 m</b></div>
+        <div><small>Coins</small><b id="oCoins">0</b></div>
+        <div><small>Best</small><b id="oBest">0</b></div>
+      </div>
+      <div id="newBest" class="badge hidden">New best score!</div>
+      <div class="btn-col row">
+        <button class="btn primary" id="btnAgain">Run again</button>
+        <button class="btn ghost" id="btnMenuO">Menu</button>
+      </div>
+    </div>
+  </section>
+</div>
+<script src="game.js"></script>
+</body>
+</html>
